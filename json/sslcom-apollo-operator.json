@@ -1,0 +1,10 @@
+{
+  "$schema": "https://googlechrome.github.io/CertificateTransparency/operator_list_schema_v1.json",
+  "operator_name": "SSL.com",
+  "logs": [
+    "https://raw.githubusercontent.com/SSLcom/CTLogs/main/json/apollo2027h1.json",
+    "https://raw.githubusercontent.com/SSLcom/CTLogs/main/json/apollo2027h2.json",
+    "https://raw.githubusercontent.com/SSLcom/CTLogs/main/json/apollo2028h1.json",
+    "https://raw.githubusercontent.com/SSLcom/CTLogs/main/json/apollo2028h2.json"
+  ]
+}
