@@ -16,7 +16,9 @@ SSL.com's CT logs are powered by [TesseraCT](https://github.com/transparency-dev
 
 | File | Schema | Purpose |
 |---|---|---|
-| [`json/sslcom-operator.json`](json/sslcom-operator.json) | [operator_list_schema_v1](https://googlechrome.github.io/CertificateTransparency/operator_list_schema_v1.json) | Lists every log below; the URL to give CT log programs |
+| [`json/sslcom-operator.json`](json/sslcom-operator.json) | [operator_list_schema_v1](https://googlechrome.github.io/CertificateTransparency/operator_list_schema_v1.json) | Lists every log below, Mercury and Apollo |
+| [`json/sslcom-tls-operator.json`](json/sslcom-tls-operator.json) | [operator_list_schema_v1](https://googlechrome.github.io/CertificateTransparency/operator_list_schema_v1.json) | Lists the Apollo (TLS) logs only; the URL to give TLS CT log programs |
+| [`json/sslcom-vmc-operator.json`](json/sslcom-vmc-operator.json) | [operator_list_schema_v1](https://googlechrome.github.io/CertificateTransparency/operator_list_schema_v1.json) | Lists the Mercury (VMC) logs only; the URL to give mark-certificate log programs |
 | [`json/mercury2026.json`](json/mercury2026.json) | [log_schema_v2](https://googlechrome.github.io/CertificateTransparency/log_schema_v2.json) | Mercury 2026 shard |
 | [`json/mercury2027.json`](json/mercury2027.json) | [log_schema_v2](https://googlechrome.github.io/CertificateTransparency/log_schema_v2.json) | Mercury 2027 shard |
 | [`json/mercury2028.json`](json/mercury2028.json) | [log_schema_v2](https://googlechrome.github.io/CertificateTransparency/log_schema_v2.json) | Mercury 2028 shard |
@@ -46,7 +48,7 @@ A failing check fails the run and is reported to SSL.com's operators. The tiles 
 
 Every change goes through a pull request; CI validates it (`scripts/validate.py --live --base <PR base>`) and runs the unit tests. Locally: `pip install --require-hashes -r scripts/requirements.txt`, then `scripts/validate.py --live --base origin/main` and `python3 -m unittest discover -s scripts -p 'test_*.py'`.
 
-- **Add a shard:** add `json/<log>.json`, add its raw URL to `json/sslcom-operator.json`, and add a row to `crt/<family>/README.md`.
+- **Add a shard:** add `json/<log>.json`, add its raw URL to `json/sslcom-operator.json` and to its use case's file (`json/sslcom-tls-operator.json` for Apollo, `json/sslcom-vmc-operator.json` for Mercury; CI fails if either is missed), and add a row to `crt/<family>/README.md`.
 - **Close a shard:** set its `status` to `readonly` and update `status_timestamp`; move its row to "Inactive log shards".
 - **Roots changed:** run `scripts/make_roots.py <family>` once every active shard serves the new set, and commit the result.
 - **Monitor:** the repository secret `SLACK_WEBHOOK_URL` is where failures go; without it a failure only fails the run. Slack hears when the set of failing checks changes, once a day while it lasts, and when it clears. Run the workflow by hand with `slack_test` to prove the webhook delivers, or `scripts/monitor.py` locally to check without telling anyone.
