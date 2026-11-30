@@ -57,7 +57,7 @@ logs = {p: json.loads(p.read_text()) for p in sorted(JSON_DIR.glob("*.json")) if
 if not operators:
     fail("no json/*-operator.json file")
 
-listed = set()
+listed, lists = set(), {}
 for path, op in operators.items():
     try:
         jsonschema.validate(op, schema(op["$schema"]), format_checker=jsonschema.FormatChecker())
@@ -73,6 +73,7 @@ for path, op in operators.items():
         if not (JSON_DIR / name).is_file():
             fail(f"{path.name} lists {url}, but json/{name} does not exist")
         listed.add(name)
+        lists.setdefault(path.name, set()).add(name)
 
 families = {}
 for path, log in logs.items():
@@ -90,6 +91,15 @@ for path, log in logs.items():
         if log["log_spec"] == "static-ct-api" and not log[ep]["url"].endswith("/"):
             fail(f"{path.name}: {ep} must end with '/'")
     families.setdefault(log["friendly_name"].split()[0], []).append((path.name, log))
+
+# Each log program is handed one of these files, so a shard missing from its file is never seen by that program.
+tls = {p.name for p, log in logs.items() if log.get("tls_only")}
+for name, want in (("sslcom-operator.json", {p.name for p in logs}), ("sslcom-tls-operator.json", tls), ("sslcom-vmc-operator.json", {p.name for p in logs} - tls)):
+    have = lists.get(name, set())
+    for missing in sorted(want - have):
+        fail(f"{name} does not list {missing}")
+    for extra in sorted(have - want):
+        fail(f"{name} lists {extra}, which belongs to the other use case")
 
 # Chrome requires a family's expiry ranges to be contiguous, each 3 to 12 months.
 for family, members in families.items():
